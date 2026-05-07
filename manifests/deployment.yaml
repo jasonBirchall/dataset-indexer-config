@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dataset-indexer
+  namespace: datagovuk
+  labels:
+    app: dataset-indexer
+  annotations:
+    platform.internal/owner: "platform-team@digital.cabinet-office.gov.uk"
+    platform.internal/note: "indexes datasets from upstream registries on a timer"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dataset-indexer
+  template:
+    metadata:
+      labels:
+        app: dataset-indexer
+    spec:
+      containers:
+        - name: indexer
+          image: curlimages/curl:8.13.0
+          command: ["sleep", "infinity"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 100
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
